@@ -1,4 +1,21 @@
-# 外部作用とI/O
+# 13. 外部作用とI/O
+
+
+## メモ
+
+リスト13.10がコンパイルエラー。(なんでやー)
+
+```scala
+  def run[A, B](io: IO[A]): A = io match {
+    case Return(a) => a
+    case Suspend(r) => r()
+    case FlatMap(x, f) => x match {
+      case Return(a) => run(f(a))
+      case Suspend(r) => run(f(r()))
+      case FlatMap(y, g) => run(y.flatMap(a => g(a).flatMap(f)))
+    }
+  }
+```
 
 #### キーワード
 
