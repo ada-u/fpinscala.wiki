@@ -1,3 +1,42 @@
+# 9. パーサコンビネータライブラリの実装
+
+## 9.5
+
+### labelとscopeの違い
+
+シグネチャは全く同じ。
+
+p: Parser[A]が失敗したときに、
+
+- label: スタックの先頭にエラーメッセージだけ組み込む
+- scope: スタックの先頭にLocationとエラーメッセージをプッシュする
+
+つまり...、
+
+```scala
+override def label[A](message: String)(p: Parser[A]): Parser[A] =
+  s => p(s).mapError(_.label(message))
+
+override def scope[A](message: String)(p: Parser[A]): Parser[A] =
+  s => p(s).mapError(_.push(s, message))
+
+
+case class ParseError(stack: MyList[(Location, String)]) {
+
+  def push(location: Location, message: String): ParseError =
+    copy(stack = (location, message) :: stack)
+
+  def label[A](s: String): ParseError =
+    ParseError(latestLocation.map((_, s)).toList)
+
+  def latest: MyOption[(Location, String)] =
+    stack.lastOption
+
+  def latestLocation: MyOption[Location] =
+    latest.map(_._1)
+}
+```
+
 # 13. 外部作用とI/O
 
 ## 13.2
