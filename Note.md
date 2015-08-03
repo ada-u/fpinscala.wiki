@@ -62,6 +62,16 @@ case class ParseError(stack: MyList[(Location, String)]) {
  - 発生する副作用が不明瞭
  - ノンブロッキングI/Oを実行するための仕組みが無い
 
+### exercise 13.2
+
+どうして、`Free[Function0, A]`はrunTrampolineが必要になるのか。
+
+ - トランポリン再帰でスタックオーバーフローを避ける
+ - どこでスタックオーバーフローになってる？？？
+
+
+
+
 ## メモ
 
 #### キーワード
