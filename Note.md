@@ -69,6 +69,18 @@ case class ParseError(stack: MyList[(Location, String)]) {
  - トランポリン再帰でスタックオーバーフローを避ける
  - どこでスタックオーバーフローになってる？？？
 
+### リスト 13.20
+
+```scala
+implicit val function0Monad = new Monad[Function0] {
+
+def unit[A](a: => A) = () => a
+
+// f(a())でOKなはず
+def flatMap[A,B](a: Function0[A])(f: A => Function0[B]) = () => f(a())()
+
+}
+```
 
 
 
