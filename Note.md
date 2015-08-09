@@ -145,7 +145,7 @@ def lines(filename: String): IO[Stream[String]] = IO {
 #### デメリット
  - ストリーム全体を評価する必要がある
    - リソースが最後までクローズされない
-   - existsとか使っちゃうと、リソースがリークしてしまう
+     - existsなどを使うと、途中までしか評価されず、クローズされない
 
 ```scala
 scala> (1 to 1000).toStream.append {
