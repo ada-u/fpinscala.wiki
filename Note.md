@@ -97,6 +97,8 @@ def flatMap[A,B](a: Function0[A])(f: A => Function0[B]) = () => f(a())()
 
 ## 14.1
 
+### lineGt40k_1
+
 ```scala
   def lineGt40k_1(filename: String): IO[Boolean] = IO {
     val src = Source.fromFile(filename)
@@ -112,13 +114,46 @@ def flatMap[A,B](a: Function0[A])(f: A => Function0[B]) = () => f(a())()
   }
 ```
 
-### メリット
+#### メリット
  - 最大でも1行分のメモリしか必要としない
  - 答えが分かった時点で終了する
    - 40,001回以上ループが回ることがない
 
-### デメリット
+#### デメリット
  - アルゴリズムとI/Oが混在している
    - 合成の障害となる
 
-### デメリット
+### lineGt40k_2
+
+```scala
+def lineGt40k_2(filename: String): IO[Boolean] =
+  lines(filename).map(_.zipWithIndex.exists(_._2 + 1 >= 40000))
+
+def lines(filename: String): IO[Stream[String]] = IO {
+  val src = Source.fromFile(filename)
+  src.getLines().toStream.append {
+    src.close()
+    Stream.empty
+  }
+}
+```
+
+#### メリット
+ - 合成的なスタイル
+  - I/Oとアルゴリズムが分離されているように見える
+
+#### デメリット
+ - ストリーム全体を評価する必要がある
+   - リソースが最後までクローズされない
+   - existsとか使っちゃうと、リソースがリークしてしまう
+
+```scala
+scala> val res = (1 to 1000).toStream
+res: scala.collection.immutable.Stream[Int] = Stream(1, ?)
+
+scala>  res.exists(_ == 5)
+res4: Boolean = true
+
+scala> res
+res5: scala.collection.immutable.Stream[Int] = Stream(1, 2, 3, 4, ?)
+```
