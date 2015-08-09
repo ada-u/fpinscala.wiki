@@ -148,12 +148,16 @@ def lines(filename: String): IO[Stream[String]] = IO {
    - existsとか使っちゃうと、リソースがリークしてしまう
 
 ```scala
-scala> val res = (1 to 1000).toStream
-res: scala.collection.immutable.Stream[Int] = Stream(1, ?)
+scala> (1 to 1000).toStream.append {
+     |   println("tail")
+     |   Stream.empty
+     | }
+res0: scala.collection.immutable.Stream[Any] = Stream(1, ?)
 
-scala>  res.exists(_ == 5)
-res4: Boolean = true
+scala> res0.exists(_ == 5)
+res1: Boolean = true
 
-scala> res
-res5: scala.collection.immutable.Stream[Int] = Stream(1, 2, 3, 4, ?)
+scala> res0.exists(_ == 1001)
+tail
+res2: Boolean = false
 ```
