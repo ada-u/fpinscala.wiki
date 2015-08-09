@@ -88,8 +88,6 @@ def flatMap[A,B](a: Function0[A])(f: A => Function0[B]) = () => f(a())()
 - 2. 合成可能ではない
  - IO型で実装したループは、特定の目的に特化してしまう
 
-IO型は、「」
-
 
 ## メモ
 
