@@ -92,3 +92,32 @@ def flatMap[A,B](a: Function0[A])(f: A => Function0[B]) = () => f(a())()
 ## メモ
 
 #### キーワード
+
+# 14
+
+## 14.1
+
+```scala
+  def lineGt40k_1(filename: String): IO[Boolean] = IO {
+    val src = Source.fromFile(filename)
+    try {
+      var count = 0
+      val lines: Iterator[String] = src.getLines()
+      while (count <= 40000 && lines.hasNext) {
+        lines.next()
+        count += 1
+      }
+      count > 40000
+    } finally src.close()
+  }
+```
+
+### メリット
+ - 最大でも1行分のメモリしか必要としない
+ - 答えが分かった時点で終了する
+   - 40,001回以上ループが回ることがない
+
+### デメリット
+ - 高レベルなアルゴリズムと低レベルなやりとり(ファイルアクセス)が混在している
+
+### デメリット
